@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRODNAX 21C Printers — Print That Pops</title>
+<style>
+  :root{
+    --cyan:#00A3D9;
+    --magenta:#EC008C;
+    --yellow:#FFD400;
+    --ink:#111;
+    --white:#fff;
+    --sans:"Helvetica Neue", Arial, system-ui, sans-serif;
+    --display:"Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{max-width:100%;overflow-x:hidden;}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--white);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;}
+
+  /* ===== Fixed "All 4 directions" ribbon ===== */
+  .all-dirs{
+    position:fixed;
+    bottom:14px;left:14px;
+    z-index:2000;
+    border-radius:999px;
+    background:var(--ink);
+    color:var(--white);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:6px 12px;
+    border-bottom-right-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+  .all-dirs:hover{background:var(--magenta);}
+
+  /* ===== Wordmark ===== */
+  .wordmark{display:flex;flex-direction:column;line-height:.9;}
+  .wordmark .brand{
+    font-family:var(--display);
+    font-weight:900;
+    font-size:26px;
+    letter-spacing:-.04em;
+    text-transform:uppercase;
+    color:var(--ink);
+  }
+  .wordmark .brand .rx{
+    background:linear-gradient(120deg,var(--cyan),var(--magenta) 45%,var(--yellow));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .wordmark .sub{
+    font-size:9px;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:#666;
+    margin-top:2px;
+  }
+  .nav .wordmark .brand{font-size:22px;}
+
+  /* ===== Sticky Nav ===== */
+  .nav{
+    position:sticky;top:0;z-index:1500;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:saturate(140%) blur(8px);
+    border-bottom:3px solid var(--ink);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 20px;
+    gap:16px;
+  }
+  .nav-links{display:none;gap:26px;list-style:none;}
+  .nav-links a{
+    font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    position:relative;padding:4px 0;
+  }
+  .nav-links a::after{
+    content:"";position:absolute;left:0;bottom:-2px;height:3px;width:0;
+    background:var(--magenta);transition:width .25s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .btn{
+    display:inline-block;
+    font-family:var(--sans);
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:12px 20px;
+    border:none;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{
+    background:var(--magenta);color:var(--white);
+    box-shadow:5px 5px 0 var(--ink);
+  }
+  .btn-primary:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink);}
+  .nav .btn-primary{padding:11px 16px;font-size:12px;}
+
+  /* ===== Hero ===== */
+  .hero{position:relative;overflow:hidden;background:var(--ink);}
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1fr;
+  }
+  .hero-copy{
+    padding:52px 20px 40px;
+    background:var(--white);
+    position:relative;z-index:2;
+  }
+  .hero-kicker{
+    display:inline-block;
+    background:var(--yellow);
+    color:var(--ink);
+    font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    padding:6px 12px;margin-bottom:18px;
+  }
+  .hero h1{
+    font-family:var(--display);
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:-.045em;
+    line-height:.86;
+    font-size:clamp(52px,17vw,120px);
+    color:var(--ink);
+  }
+  .hero h1 .pop{
+    display:block;
+    background:linear-gradient(100deg,var(--cyan),var(--magenta) 55%,var(--yellow));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{
+    margin:22px 0 6px;
+    font-size:clamp(16px,4.4vw,19px);
+    max-width:44ch;
+    color:#333;
+    font-weight:500;
+  }
+  .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px;}
+  .btn-ghost{
+    background:transparent;color:var(--ink);
+    border:3px solid var(--ink);
+    box-shadow:none;
+  }
+  .btn-ghost:hover{background:var(--ink);color:var(--white);}
+
+  /* CMYK color block strip in hero */
+  .hero-blocks{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    height:120px;
+  }
+  .hero-blocks .blk{
+    display:flex;align-items:flex-end;justify-content:flex-start;
+    padding:10px;
+    font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    transform:translateY(-100%);
+    animation:slideDown .7s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .blk.c{background:var(--cyan);color:#00364a;animation-delay:.05s;}
+  .blk.m{background:var(--magenta);color:#5a0037;animation-delay:.18s;}
+  .blk.y{background:var(--yellow);color:#5a4b00;animation-delay:.31s;}
+  .blk.k{background:var(--ink);color:#aaa;animation-delay:.44s;}
+  @keyframes slideDown{to{transform:translateY(0);}}
+
+  /* ===== Trust bar ===== */
+  .trust{
+    background:var(--ink);
+    color:var(--white);
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:1px;
+    text-align:center;
+  }
+  .trust div{
+    padding:20px 10px;
+    background:var(--ink);
+  }
+  .trust .num{
+    font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:-.02em;
+    background:linear-gradient(100deg,var(--cyan),var(--magenta),var(--yellow));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .trust .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#bbb;margin-top:4px;}
+
+  /* ===== Section shell ===== */
+  section{padding:60px 20px;}
+  .section-head{max-width:1100px;margin:0 auto 34px;}
+  .eyebrow{
+    display:inline-block;
+    font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--magenta);margin-bottom:12px;
+  }
+  h2.big{
+    font-family:var(--display);font-weight:900;text-transform:uppercase;
+    letter-spacing:-.03em;line-height:.92;
+    font-size:clamp(34px,9vw,64px);
+    color:var(--ink);
+  }
+  .section-head p{margin-top:14px;max-width:56ch;color:#444;font-size:16px;font-weight:500;}
+
+  /* ===== About (high on page) ===== */
+  .about{
+    background:var(--yellow);
+  }
+  .about .wrap{max-width:1100px;margin:0 auto;}
+  .about h2.big{color:var(--ink);}
+  .about p.body{
+    margin-top:18px;max-width:60ch;font-size:clamp(17px,4.6vw,22px);
+    font-weight:600;color:var(--ink);line-height:1.4;
+  }
+
+  /* ===== Services grid ===== */
+  .services-grid{
+    max-width:1100px;margin:0 auto;
+    display:grid;grid-template-columns:1fr;gap:20px;
+  }
+  .svc{
+    border:3px solid var(--ink);
+    background:var(--white);
+    padding:22px;
+    position:relative;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .svc:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink);}
+  .svc .tag{
+    display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;
+    font-family:var(--display);font-weight:900;font-size:15px;color:var(--white);
+    margin-bottom:14px;
+  }
+  .svc:nth-child(1) .tag{background:var(--cyan);}
+  .svc:nth-child(2) .tag{background:var(--magenta);}
+  .svc:nth-child(3) .tag{background:var(--yellow);color:var(--ink);}
+  .svc:nth-child(4) .tag{background:var(--ink);}
+  .svc:nth-child(5) .tag{background:var(--cyan);}
+  .svc:nth-child(6) .tag{background:var(--magenta);}
+  .svc h3{
+    font-family:var(--display);font-weight:900;text-transform:uppercase;
+    letter-spacing:-.02em;font-size:22px;line-height:1;
+  }
+  .svc .blurb{margin:10px 0 14px;color:#444;font-size:15px;font-weight:500;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    font-size:12px;font-weight:700;letter-spacing:.02em;
+    padding:6px 11px;border-radius:999px;
+    background:#f2f2f2;border:1.5px solid #ddd;color:#222;
+  }
+  .svc:hover .chip{border-color:var(--ink);}
+
+  /* ===== Web2Print feature block ===== */
+  .w2p{
+    background:var(--ink);color:var(--white);
+  }
+  .w2p .wrap{
+    max-width:1100px;margin:0 auto;
+    display:grid;grid-template-columns:1fr;gap:34px;align-items:center;
+  }
+  .w2p .eyebrow{color:var(--yellow);}
+  .w2p h2.big{color:var(--white);}
+  .w2p h2.big .accent{
+    background:linear-gradient(100deg,var(--cyan),var(--magenta),var(--yellow));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .w2p p.body{margin:18px 0 22px;color:#cfcfcf;font-size:16px;max-width:52ch;font-weight:500;}
+  .w2p ul{list-style:none;display:grid;gap:12px;}
+  .w2p li{
+    display:flex;align-items:flex-start;gap:12px;font-size:15px;font-weight:600;
+  }
+  .w2p li .dot{
+    flex:0 0 auto;width:14px;height:14px;margin-top:4px;border-radius:3px;
+    background:var(--magenta);
+  }
+  .w2p li:nth-child(2) .dot{background:var(--cyan);}
+  .w2p li:nth-child(3) .dot{background:var(--yellow);}
+  .w2p li:nth-child(4) .dot{background:var(--magenta);}
+  /* visual portal panel */
+  .w2p-panel{
+    border:3px solid #333;border-radius:14px;overflow:hidden;background:#0a0a0a;
+  }
+  .w2p-panel .bar{
+    display:flex;gap:6px;align-items:center;padding:12px 14px;background:#1a1a1a;border-bottom:1px solid #2a2a2a;
+  }
+  .w2p-panel .bar span{width:11px;height:11px;border-radius:50%;background:#444;}
+  .w2p-panel .bar span:nth-child(1){background:var(--magenta);}
+  .w2p-panel .bar span:nth-child(2){background:var(--yellow);}
+  .w2p-panel .bar span:nth-child(3){background:var(--cyan);}
+  .w2p-panel .bar .url{
+    margin-left:10px;font-size:11px;color:#888;letter-spacing:.04em;
+  }
+  .w2p-panel .store{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;
+  }
+  .w2p-panel .item{
+    border-radius:8px;height:66px;display:flex;align-items:flex-end;padding:8px;
+    font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;
+  }
+  .w2p-panel .item:nth-child(1){background:var(--cyan);color:#00364a;}
+  .w2p-panel .item:nth-child(2){background:var(--magenta);}
+  .w2p-panel .item:nth-child(3){background:var(--yellow);color:#5a4b00;}
+  .w2p-panel .item:nth-child(4){background:#2a2a2a;}
+  .w2p-panel .item:nth-child(5){background:var(--magenta);}
+  .w2p-panel .item:nth-child(6){background:var(--cyan);color:#00364a;}
+
+  /* ===== Portfolio gallery ===== */
+  .gallery{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  .tile{
+    position:relative;
+    aspect-ratio:4/3;
+    border-radius:8px;
+    overflow:hidden;
+    display:flex;align-items:flex-end;
+    padding:14px;
+    color:#fff;
+    transition:transform .18s ease;
+  }
+  .tile:hover{transform:scale(1.02);}
+  .tile .cap{position:relative;z-index:2;}
+  .tile .cap .k{display:block;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85;}
+  .tile .cap .t{display:block;font-family:var(--display);font-weight:900;font-size:17px;line-height:1;letter-spacing:-.01em;margin-top:3px;}
+  .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55));z-index:1;}
+  .g1{background:linear-gradient(135deg,var(--cyan),#005b7a);}
+  .g2{background:linear-gradient(135deg,var(--magenta),#7a0049);}
+  .g3{background:linear-gradient(135deg,var(--yellow),#b39600);color:#2a2300;}
+  .g3 .cap .k{opacity:.7;}
+  .g4{background:linear-gradient(135deg,#2c2c2c,#000);}
+  .g5{background:linear-gradient(135deg,var(--cyan),var(--magenta));}
+  .g6{background:linear-gradient(135deg,var(--magenta),var(--yellow));}
+
+  /* ===== Partners strip ===== */
+  .partners{background:#f6f6f6;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);}
+  .partners .wrap{max-width:1100px;margin:0 auto;text-align:center;}
+  .partners .lead-lbl{
+    font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#888;margin-bottom:26px;
+  }
+  .logos{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  .logo{
+    border:2px solid #ddd;border-radius:8px;background:#fff;
+    padding:18px 10px;
+    font-family:var(--display);font-weight:900;font-size:16px;letter-spacing:-.02em;
+    color:#333;text-transform:uppercase;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .logo small{display:block;}
+
+  /* ===== Final CTA band ===== */
+  .cta-band{
+    background:var(--magenta);color:var(--white);text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .cta-band .stripes{
+    position:absolute;top:0;left:0;right:0;height:10px;display:flex;
+  }
+  .cta-band .stripes i{flex:1;}
+  .cta-band .stripes i:nth-child(1){background:var(--cyan);}
+  .cta-band .stripes i:nth-child(2){background:var(--yellow);}
+  .cta-band .stripes i:nth-child(3){background:var(--ink);}
+  .cta-band .stripes i:nth-child(4){background:var(--cyan);}
+  .cta-band h2{
+    font-family:var(--display);font-weight:900;text-transform:uppercase;
+    letter-spacing:-.03em;line-height:.92;font-size:clamp(30px,8vw,56px);
+    max-width:16ch;margin:0 auto;
+  }
+  .cta-band p{margin:16px auto 26px;max-width:44ch;font-size:16px;font-weight:600;color:rgba(255,255,255,.92);}
+  .cta-band .btn-primary{background:var(--white);color:var(--magenta);box-shadow:5px 5px 0 var(--ink);}
+  .cta-band .btn-primary:hover{box-shadow:7px 7px 0 var(--ink);}
+
+  /* ===== Footer ===== */
+  footer{background:var(--ink);color:#cfcfcf;padding:48px 20px 30px;}
+  .foot-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:28px;}
+  footer .wordmark .brand{color:var(--white);}
+  footer .wordmark .sub{color:#888;}
+  footer .fcol h4{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);margin-bottom:12px;font-weight:800;
+  }
+  footer .fcol a,footer .fcol p{font-size:14px;color:#bbb;display:block;margin-bottom:8px;}
+  footer .fcol a:hover{color:var(--white);}
+  .foot-bottom{
+    max-width:1100px;margin:34px auto 0;padding-top:20px;border-top:1px solid #333;
+    font-size:12px;color:#777;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;
+  }
+  .tagline-foot{color:#999;font-weight:600;}
+
+  /* ===== Responsive ===== */
+  @media(min-width:640px){
+    .services-grid{grid-template-columns:repeat(2,1fr);}
+    .trust{grid-template-columns:repeat(4,1fr);}
+    .logos{grid-template-columns:repeat(4,1fr);}
+    .gallery{grid-template-columns:repeat(3,1fr);}
+    .tile .cap .t{font-size:19px;}
+  }
+  @media(min-width:900px){
+    .nav-links{display:flex;}
+    .services-grid{grid-template-columns:repeat(3,1fr);}
+    .w2p .wrap{grid-template-columns:1.1fr 1fr;}
+    .foot-grid{grid-template-columns:2fr 1fr 1fr 1fr;}
+    .hero-blocks{height:170px;}
+    section{padding:80px 32px;}
+    .hero-copy{padding:70px 40px 56px;}
+  }
+  @media(min-width:1100px){
+    .hero h1{font-size:132px;}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+    .blk{transform:none !important;}
+    .btn-primary:hover,.svc:hover,.tile:hover{transform:none !important;}
+  }
+</style>
+</head>
+<body>
+
+
+  <!-- ===== NAV ===== -->
+  <nav class="nav">
+    <div class="wordmark">
+      <span class="brand">BRODNA<span class="rx">X</span></span>
+      <span class="sub">21C Printers</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#products">Products</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#about">About Us</a></li>
+      <li><a href="#contact">Get in Touch</a></li>
+      <li><a href="#resources">Resources</a></li>
+    </ul>
+    <a href="#quote" class="btn btn-primary">Request a Quote</a>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <header class="hero" id="products">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="hero-kicker">The New Print Frontier</span>
+        <h1>PRINT THAT<span class="pop">POPS.</span></h1>
+        <p class="lead">Full-color commercial printing that grabs attention and doesn't let go. From the press to your doorstep — we make brands impossible to ignore.</p>
+        <div class="hero-cta">
+          <a href="#quote" class="btn btn-primary">Request a Quote</a>
+          <a href="#gallery" class="btn btn-ghost">See Our Work</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-blocks" aria-hidden="true">
+      <div class="blk c">Cyan</div>
+      <div class="blk m">Magenta</div>
+      <div class="blk y">Yellow</div>
+      <div class="blk k">Black</div>
+    </div>
+  </header>
+
+  <!-- ===== TRUST BAR ===== -->
+  <div class="trust">
+    <div><div class="num">65+</div><div class="lbl">Years Strong</div></div>
+    <div><div class="num">Family</div><div class="lbl">Owned & Operated</div></div>
+    <div><div class="num">Dallas</div><div class="lbl">Texas, USA</div></div>
+    <div><div class="num">National</div><div class="lbl">Clients Served</div></div>
+  </div>
+
+  <!-- ===== ABOUT (high on page) ===== -->
+  <section class="about" id="about">
+    <div class="wrap">
+      <span class="eyebrow" style="color:var(--ink)">Who We Are</span>
+      <h2 class="big">65 Years.<br>One Press.<br>Zero Compromise.</h2>
+      <p class="body">Brodnax21C Printers is a family-owned and operated commercial printing company in Dallas, Texas. For more than 65 years, we've served major companies across the country — bringing marketing departments, ideas, and our customers' artwork to life.</p>
+    </div>
+  </section>
+
+  <!-- ===== SERVICES ===== -->
+  <section id="services">
+    <div class="section-head">
+      <span class="eyebrow">What We Print</span>
+      <h2 class="big">One-Stop Shop<br>For Every Job</h2>
+      <p>Six full-service print lines under one roof. Whatever you need — high volume or high polish — it ships in brilliant, saturated color.</p>
+    </div>
+    <div class="services-grid">
+      <div class="svc">
+        <span class="tag">01</span>
+        <h3>Offset Printing</h3>
+        <p class="blurb">High-volume runs, ruthlessly cost-effective.</p>
+        <div class="chips">
+          <span class="chip">Magazines</span><span class="chip">Booklets</span>
+          <span class="chip">Brochures</span><span class="chip">Flyers</span>
+        </div>
+      </div>
+      <div class="svc">
+        <span class="tag">02</span>
+        <h3>Digital Printing</h3>
+        <p class="blurb">Fast turnaround, personalized every time.</p>
+        <div class="chips">
+          <span class="chip">Business Cards</span><span class="chip">Posters</span>
+          <span class="chip">Stationery</span><span class="chip">Letterheads</span>
+        </div>
+      </div>
+      <div class="svc">
+        <span class="tag">03</span>
+        <h3>Wide Format</h3>
+        <p class="blurb">Eye-catching displays built to command a room.</p>
+        <div class="chips">
+          <span class="chip">Retractable Banners</span><span class="chip">Outdoor Signage</span>
+          <span class="chip">Vehicle Wraps</span><span class="chip">Wall Murals</span>
+        </div>
+      </div>
+      <div class="svc">
+        <span class="tag">04</span>
+        <h3>Promotional Products</h3>
+        <p class="blurb">Branded merch that actually sticks around.</p>
+        <div class="chips">
+          <span class="chip">Apparel</span><span class="chip">Drinkware</span>
+          <span class="chip">Office Supplies</span><span class="chip">Outdoors</span>
+        </div>
+      </div>
+      <div class="svc">
+        <span class="tag">05</span>
+        <h3>Direct Mail</h3>
+        <p class="blurb">Campaigns engineered to land in the right hands.</p>
+        <div class="chips">
+          <span class="chip">Postcards</span><span class="chip">Flyers</span>
+          <span class="chip">Newsletters</span><span class="chip">Catalogs</span>
+        </div>
+      </div>
+      <div class="svc">
+        <span class="tag">06</span>
+        <h3>Web2Print Portal</h3>
+        <p class="blurb">Your custom storefront for print & merch — order it all in one place.</p>
+        <div class="chips">
+          <span class="chip">Print-on-Demand</span><span class="chip">Variable Data</span>
+          <span class="chip">Digital Downloads</span><span class="chip">Promo Products</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WEB2PRINT DIFFERENTIATOR ===== -->
+  <section class="w2p" id="resources">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">The Brodnax Difference</span>
+        <h2 class="big">Your Own <span class="accent">Web2Print</span> Storefront</h2>
+        <p class="body">A custom online portal where your whole team orders print and branded merch on demand — brand-locked, budget-controlled, and always on. No back-and-forth. No off-brand surprises.</p>
+        <ul>
+          <li><span class="dot"></span><span>Order all print & promo products in one central storefront</span></li>
+          <li><span class="dot"></span><span>Print-on-demand &amp; variable data for one-to-one personalization</span></li>
+          <li><span class="dot"></span><span>Locked brand templates keep every location on-brand</span></li>
+          <li><span class="dot"></span><span>Real-time reorders, approvals &amp; digital downloads 24/7</span></li>
+        </ul>
+      </div>
+      <div class="w2p-panel" aria-hidden="true">
+        <div class="bar">
+          <span></span><span></span><span></span>
+          <span class="url">store.brodnax21c.com</span>
+        </div>
+        <div class="store">
+          <div class="item">Business Cards</div>
+          <div class="item">Apparel</div>
+          <div class="item">Postcards</div>
+          <div class="item">Drinkware</div>
+          <div class="item">Banners</div>
+          <div class="item">Letterhead</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PORTFOLIO GALLERY ===== -->
+  <section id="gallery">
+    <div class="section-head">
+      <span class="eyebrow">Recent Work</span>
+      <h2 class="big">Proof In<br>The Print</h2>
+      <p>We'd rather show you than tell you. A quick look at what comes off the Brodnax press.</p>
+    </div>
+    <div class="gallery">
+      <div class="tile g1"><span class="cap"><span class="k">Corporate</span><span class="t">Annual Report</span></span></div>
+      <div class="tile g2"><span class="cap"><span class="k">Wide Format</span><span class="t">Trade-Show Banner</span></span></div>
+      <div class="tile g3"><span class="cap"><span class="k">Direct Mail</span><span class="t">Direct-Mail Campaign</span></span></div>
+      <div class="tile g4"><span class="cap"><span class="k">Promo</span><span class="t">Branded Apparel</span></span></div>
+      <div class="tile g5"><span class="cap"><span class="k">Wide Format</span><span class="t">Vehicle Wrap</span></span></div>
+      <div class="tile g6"><span class="cap"><span class="k">Signage</span><span class="t">Event Signage</span></span></div>
+    </div>
+  </section>
+
+  <!-- ===== PARTNERS STRIP ===== -->
+  <section class="partners">
+    <div class="wrap">
+      <p class="lead-lbl">Trusted by marketing teams nationwide</p>
+      <div class="logos">
+        <div class="logo">NORTH&nbsp;STAR</div>
+        <div class="logo">Vertex&nbsp;Co</div>
+        <div class="logo">MERIDIAN</div>
+        <div class="logo">Bluebird&nbsp;Labs</div>
+        <div class="logo">IRONCLAD</div>
+        <div class="logo">Summit&nbsp;Group</div>
+        <div class="logo">CEDAR&nbsp;&amp;&nbsp;OAK</div>
+        <div class="logo">Peak&nbsp;Media</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FINAL CTA ===== -->
+  <section class="cta-band" id="quote">
+    <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <h2>Ready To Start Your Next Print Project?</h2>
+    <p>Tell us what you're making. We'll bring the color, the craft, and 65 years of know-how.</p>
+    <a href="#contact" class="btn btn-primary">Request a Quote</a>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="contact">
+    <div class="foot-grid">
+      <div>
+        <div class="wordmark">
+          <span class="brand">BRODNA<span class="rx">X</span></span>
+          <span class="sub">21C Printers</span>
+        </div>
+        <p class="tagline-foot" style="margin-top:16px;">One-Stop Shop For All Your Print Needs.</p>
+      </div>
+      <div class="fcol">
+        <h4>Visit</h4>
+        <p>737 Regal Row<br>Dallas, TX 75247</p>
+      </div>
+      <div class="fcol">
+        <h4>Contact</h4>
+        <a href="tel:+12145282622">(214) 528-2622</a>
+        <a href="mailto:hello@brodnax21c.com">hello@brodnax21c.com</a>
+      </div>
+      <div class="fcol">
+        <h4>Explore</h4>
+        <a href="#products">Products</a>
+        <a href="#services">Services</a>
+        <a href="#about">About Us</a>
+        <a href="#contact">Get in Touch</a>
+        <a href="#resources">Resources</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 1959–2026 Brodnax21C Printers · Family-Owned in Dallas, Texas</span>
+      <span class="tagline-foot">The New Print Frontier</span>
+    </div>
+  </footer>
+
+</body>
+</html>

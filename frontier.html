@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRODNAX 21C Printers — The New Print Frontier</title>
+<style>
+  :root{
+    --space:#0A0B12;
+    --space-2:#1B2440;
+    --panel:#10141f;
+    --panel-2:#161d33;
+    --cyan:#00A3D9;
+    --magenta:#EC008C;
+    --light:#E6E8F0;
+    --muted:#6F7BA0;
+    --line:rgba(111,123,160,.18);
+    --grad:linear-gradient(100deg,var(--cyan),var(--magenta));
+    --radius:16px;
+    --sans:system-ui,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans);
+    background:var(--space);
+    color:var(--light);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+  /* --- direction switcher --- */
+  .switcher{
+    position:fixed;bottom:14px;left:14px;z-index:1000;
+    font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+    padding:7px 12px;border-radius:999px;
+    background:rgba(10,11,18,.72);
+    border:1px solid var(--line);
+    color:var(--muted);
+    backdrop-filter:blur(8px);
+    transition:color .2s,border-color .2s;
+  }
+  .switcher:hover{color:var(--light);border-color:var(--cyan)}
+
+  /* --- mono eyebrow --- */
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--cyan);
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--grad)}
+
+  /* --- wordmark --- */
+  .wordmark{font-weight:800;letter-spacing:-.02em;font-size:22px;display:inline-flex;align-items:baseline;gap:2px}
+  .wordmark .x{
+    background:linear-gradient(120deg,#00A3D9,#7A5CFF,#EC008C,#FF7A00);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .wordmark .sub{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.16em;color:var(--muted);margin-left:6px;transform:translateY(-1px)}
+
+  /* --- nav --- */
+  header.nav{
+    position:sticky;top:0;z-index:900;
+    background:rgba(10,11,18,.6);
+    backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+  .nav-links{display:none;gap:28px;font-size:14px;color:var(--muted);font-weight:500}
+  .nav-links a{transition:color .18s;position:relative}
+  .nav-links a:hover{color:var(--light)}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--grad);transition:width .25s}
+  .nav-links a:hover::after{width:100%}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    font-weight:600;font-size:14px;padding:11px 20px;border-radius:999px;
+    cursor:pointer;border:1px solid transparent;transition:transform .15s,box-shadow .25s,background .2s;
+    white-space:nowrap;
+  }
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 6px 22px -8px rgba(236,0,140,.6)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px rgba(0,163,217,.7)}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--light)}
+  .btn-ghost:hover{border-color:var(--cyan);color:#fff}
+  .nav .btn{padding:9px 16px}
+
+  /* --- hero --- */
+  .hero{position:relative;overflow:hidden;padding:96px 0 72px}
+  #dots{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.55}
+  .glow{
+    position:absolute;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none;
+  }
+  .glow.a{width:520px;height:520px;background:radial-gradient(circle,rgba(0,163,217,.35),transparent 65%);top:-120px;right:-80px;animation:drift 14s ease-in-out infinite alternate}
+  .glow.b{width:460px;height:460px;background:radial-gradient(circle,rgba(236,0,140,.32),transparent 65%);bottom:-160px;left:-100px;animation:drift 18s ease-in-out infinite alternate-reverse}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(40px,30px)}}
+
+  .hero-inner{position:relative;z-index:2;max-width:860px}
+  .hero h1{
+    font-size:clamp(2.6rem,8vw,5.4rem);line-height:1.02;font-weight:800;
+    letter-spacing:-.03em;margin:22px 0 0;
+  }
+  .hero h1 .grad{
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+    background-size:200% auto;animation:shimmer 6s linear infinite;
+  }
+  @keyframes shimmer{to{background-position:200% center}}
+  .hero p.lede{font-size:clamp(1.05rem,2.4vw,1.35rem);color:#c3c9de;max-width:620px;margin:24px 0 34px}
+  .hero p.lede b{color:var(--light);font-weight:600}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:14px}
+
+  /* --- stat chips --- */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+  .chip{
+    font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+    padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(27,36,64,.35);color:#cdd3e8;display:inline-flex;align-items:center;gap:8px;
+  }
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .chip:nth-child(2n) .dot{background:var(--magenta);box-shadow:0 0 8px var(--magenta)}
+
+  /* --- trust bar --- */
+  .trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(27,36,64,.28),transparent)}
+  .trust-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 0}
+  .trust-cell{padding:26px 10px;text-align:center}
+  .trust-cell .n{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+  .trust-cell .n .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .trust-cell .l{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+
+  /* --- section scaffolding --- */
+  section{padding:84px 0}
+  .sec-head{max-width:640px;margin-bottom:44px}
+  .sec-head h2{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:800;letter-spacing:-.025em;margin-top:16px;line-height:1.06}
+  .sec-head p{color:#aeb5cd;margin-top:16px;font-size:1.05rem}
+
+  /* --- about strip --- */
+  .about{background:var(--panel);border-radius:var(--radius);border:1px solid var(--line);padding:40px;position:relative;overflow:hidden}
+  .about::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--grad)}
+  .about p{font-size:clamp(1.1rem,2.6vw,1.5rem);line-height:1.5;color:#d7dcee;font-weight:500}
+  .about p b{color:#fff}
+
+  /* --- services grid --- */
+  .svc-grid{display:grid;grid-template-columns:1fr;gap:18px}
+  .svc{
+    position:relative;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:26px;transition:transform .2s,border-color .25s,box-shadow .3s;
+    overflow:hidden;
+  }
+  .svc::after{content:"";position:absolute;inset:0;border-radius:var(--radius);padding:1px;
+    background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none}
+  .svc:hover{transform:translateY(-4px);box-shadow:0 18px 40px -20px rgba(0,163,217,.5)}
+  .svc:hover::after{opacity:1}
+  .svc .no{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--muted)}
+  .svc h3{font-size:1.3rem;font-weight:700;letter-spacing:-.01em;margin:12px 0 8px}
+  .svc .blurb{color:#a7aecb;font-size:.96rem;margin-bottom:16px}
+  .tags{display:flex;flex-wrap:wrap;gap:7px}
+  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.03em;padding:5px 10px;border-radius:7px;
+    background:rgba(27,36,64,.5);border:1px solid var(--line);color:#c3cae2}
+
+  /* --- web2print feature --- */
+  .w2p{
+    position:relative;border-radius:22px;overflow:hidden;
+    background:
+      radial-gradient(120% 120% at 100% 0,rgba(236,0,140,.22),transparent 55%),
+      radial-gradient(120% 120% at 0 100%,rgba(0,163,217,.22),transparent 55%),
+      var(--panel-2);
+    border:1px solid var(--line);
+    display:grid;grid-template-columns:1fr;
+  }
+  .w2p-copy{padding:40px}
+  .w2p-copy .badge{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--magenta);border:1px solid rgba(236,0,140,.4);border-radius:999px;padding:6px 12px;display:inline-block}
+  .w2p-copy h3{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;letter-spacing:-.025em;margin:18px 0 14px;line-height:1.08}
+  .w2p-copy h3 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .w2p-copy p{color:#c3c9de;max-width:520px}
+  .w2p-feat{list-style:none;margin:22px 0 26px;display:grid;gap:12px}
+  .w2p-feat li{display:flex;gap:12px;align-items:flex-start;font-size:.96rem;color:#d3d8ea}
+  .w2p-feat .ic{flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:var(--grad);display:grid;place-items:center;font-size:12px;color:#fff;font-weight:700;margin-top:2px}
+  /* portal mock */
+  .portal{padding:28px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line)}
+  .portal-ui{width:100%;max-width:420px;background:var(--space);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+  .portal-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:rgba(27,36,64,.4)}
+  .portal-bar i{width:10px;height:10px;border-radius:50%;background:#2c3552;display:inline-block}
+  .portal-bar span{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px}
+  .portal-body{padding:16px}
+  .portal-row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:12px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:10px;color:#c9cfe6;background:rgba(27,36,64,.25)}
+  .portal-row .st{color:var(--cyan)}
+  .portal-row:nth-child(2) .st{color:var(--magenta)}
+  .portal-cta{background:var(--grad);color:#fff;text-align:center;font-weight:600;font-size:13px;padding:11px;border-radius:9px;margin-top:4px}
+
+  /* --- gallery --- */
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .tile{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5;border:1px solid var(--line);cursor:pointer}
+  .tile .art{position:absolute;inset:0;transition:transform .4s}
+  .tile:hover .art{transform:scale(1.06)}
+  .tile .meta{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(0deg,rgba(10,11,18,.92),transparent);z-index:2}
+  .tile .meta .t{font-weight:700;font-size:.95rem}
+  .tile .meta .s{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .g1 .art{background:linear-gradient(135deg,#00A3D9,#0A0B12 90%)}
+  .g2 .art{background:linear-gradient(135deg,#EC008C,#1B2440 90%)}
+  .g3 .art{background:conic-gradient(from 210deg,#00A3D9,#7A5CFF,#EC008C,#FF7A00,#00A3D9)}
+  .g4 .art{background:linear-gradient(160deg,#1B2440,#00A3D9 140%)}
+  .g5 .art{background:repeating-linear-gradient(45deg,#161d33 0 14px,#1f2a4a 14px 28px)}
+  .g6 .art{background:radial-gradient(circle at 30% 30%,#EC008C,#0A0B12 70%)}
+
+  /* --- partners --- */
+  .partners{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .partners .lab{text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:26px}
+  .plog{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .plog div{font-family:var(--mono);font-weight:600;letter-spacing:.04em;color:#8b93b4;text-align:center;padding:18px 8px;border:1px solid var(--line);border-radius:10px;font-size:.9rem;transition:color .2s,border-color .2s}
+  .plog div:hover{color:var(--light);border-color:var(--cyan)}
+
+  /* --- final cta --- */
+  .cta-band{position:relative;text-align:center;border-radius:24px;overflow:hidden;padding:64px 28px;
+    background:
+      radial-gradient(120% 160% at 50% 0,rgba(0,163,217,.25),transparent 60%),
+      radial-gradient(120% 160% at 50% 100%,rgba(236,0,140,.25),transparent 60%),
+      var(--panel);
+    border:1px solid var(--line)}
+  .cta-band h2{font-size:clamp(1.8rem,4.6vw,3rem);font-weight:800;letter-spacing:-.025em;max-width:720px;margin:0 auto;line-height:1.1}
+  .cta-band h2 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cta-band p{color:#aeb5cd;margin:16px auto 30px;max-width:520px}
+  .cta-band .hero-actions{justify-content:center}
+
+  /* --- footer --- */
+  footer{border-top:1px solid var(--line);background:var(--panel);padding:56px 0 32px}
+  .foot-grid{display:grid;grid-template-columns:1fr;gap:32px}
+  .foot p.desc{color:var(--muted);font-size:.92rem;margin-top:14px;max-width:320px}
+  .foot h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .foot ul{list-style:none;display:grid;gap:9px}
+  .foot ul a{color:#b8bfd8;font-size:.94rem;transition:color .18s}
+  .foot ul a:hover{color:var(--cyan)}
+  .foot .contact{font-size:.94rem;color:#b8bfd8;display:grid;gap:8px}
+  .foot .contact span{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.08em}
+  .foot-bottom{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted)}
+
+  /* --- responsive --- */
+  @media(min-width:600px){
+    .trust-grid{grid-template-columns:repeat(4,1fr)}
+    .trust-cell{border-right:1px solid var(--line)}
+    .trust-cell:last-child{border-right:none}
+    .svc-grid{grid-template-columns:repeat(2,1fr)}
+    .gallery{grid-template-columns:repeat(3,1fr)}
+    .plog{grid-template-columns:repeat(3,1fr)}
+  }
+  @media(min-width:860px){
+    .nav-links{display:flex}
+    .svc-grid{grid-template-columns:repeat(3,1fr)}
+    .w2p{grid-template-columns:1.1fr .9fr}
+    .portal{border-top:none;border-left:1px solid var(--line)}
+    .plog{grid-template-columns:repeat(6,1fr)}
+    .foot-grid{grid-template-columns:1.4fr 1fr 1fr 1.2fr}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+    #dots{display:none}
+  }
+</style>
+</head>
+<body>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="wordmark" href="#top">BRODNA<span class="x">X</span><span class="sub">21C&nbsp;PRINTERS</span></a>
+    <nav class="nav-links">
+      <a href="#services">Products</a>
+      <a href="#services">Services</a>
+      <a href="#about">About Us</a>
+      <a href="#contact">Get in Touch</a>
+      <a href="#gallery">Resources</a>
+    </nav>
+    <a class="btn btn-primary" href="#contact">Request a Quote</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <canvas id="dots"></canvas>
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Dallas, TX · Est. 1959 · Print × Technology</span>
+    <h1>The <span class="grad">New Print</span> Frontier</h1>
+    <p class="lede">Where 65 years of production craft meets modern technology. <b>Brodnax21C</b> pairs high-volume commercial printing with a smart online ordering platform — so your marketing team ships faster, cleaner, and without the back-and-forth.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#contact">Request a Quote</a>
+      <a class="btn btn-ghost" href="#services">Explore Capabilities</a>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="dot"></span>65 YRS</span>
+      <span class="chip"><span class="dot"></span>6 SERVICE LINES</span>
+      <span class="chip"><span class="dot"></span>DALLAS, TX</span>
+      <span class="chip"><span class="dot"></span>NATIONAL</span>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust">
+  <div class="wrap">
+    <div class="trust-grid">
+      <div class="trust-cell"><div class="n"><span class="grad">65+</span></div><div class="l">Years Printing</div></div>
+      <div class="trust-cell"><div class="n">Family<span class="grad">-</span>Owned</div><div class="l">Since 1959</div></div>
+      <div class="trust-cell"><div class="n">Dallas, TX</div><div class="l">Texas HQ</div></div>
+      <div class="trust-cell"><div class="n"><span class="grad">National</span></div><div class="l">Client Reach</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <div class="about">
+      <span class="eyebrow" style="margin-bottom:18px;display:inline-flex">Who We Are</span>
+      <p><b>Brodnax21C Printers</b> is a family-owned and operated commercial printing company in Dallas, Texas. For more than <b>65 years</b>, we've served major companies across the country — bringing marketing departments, ideas, and our customers' artwork to life.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Capabilities</span>
+      <h2>Six ways we bring your brand to life</h2>
+      <p>From million-run offset to same-day digital, wide-format displays to branded merch — one shop, every format, all under one roof.</p>
+    </div>
+    <div class="svc-grid">
+      <div class="svc">
+        <div class="no">01 / OFFSET</div>
+        <h3>Offset Printing</h3>
+        <div class="blurb">High-volume and cost-effective for long runs.</div>
+        <div class="tags"><span class="tag">Magazines</span><span class="tag">Booklets</span><span class="tag">Brochures</span><span class="tag">Flyers</span></div>
+      </div>
+      <div class="svc">
+        <div class="no">02 / DIGITAL</div>
+        <h3>Digital Printing</h3>
+        <div class="blurb">Fast turnaround and personalized short runs.</div>
+        <div class="tags"><span class="tag">Business Cards</span><span class="tag">Posters</span><span class="tag">Stationery</span><span class="tag">Letterheads</span></div>
+      </div>
+      <div class="svc">
+        <div class="no">03 / WIDE FORMAT</div>
+        <h3>Wide Format Printing</h3>
+        <div class="blurb">Eye-catching large-scale displays that command the room.</div>
+        <div class="tags"><span class="tag">Retractable Banners</span><span class="tag">Outdoor Signage</span><span class="tag">Vehicle Wraps</span><span class="tag">Wall Murals</span></div>
+      </div>
+      <div class="svc">
+        <div class="no">04 / PROMO</div>
+        <h3>Promotional Products</h3>
+        <div class="blurb">Branded merch that sticks with your audience.</div>
+        <div class="tags"><span class="tag">Apparel</span><span class="tag">Drinkware</span><span class="tag">Office Supplies</span><span class="tag">Outdoors</span></div>
+      </div>
+      <div class="svc">
+        <div class="no">05 / DIRECT MAIL</div>
+        <h3>Direct Mail Marketing</h3>
+        <div class="blurb">Campaigns that land in the right mailboxes.</div>
+        <div class="tags"><span class="tag">Postcards</span><span class="tag">Flyers</span><span class="tag">Newsletters</span><span class="tag">Catalogs</span></div>
+      </div>
+      <div class="svc">
+        <div class="no">06 / WEB2PRINT</div>
+        <h3>Web2Print Portal</h3>
+        <div class="blurb">Your custom storefront for print &amp; merch — all in one place.</div>
+        <div class="tags"><span class="tag">Print-on-Demand</span><span class="tag">Variable Data</span><span class="tag">Digital Downloads</span><span class="tag">Promo Products</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WEB2PRINT FEATURE -->
+<section id="portal" style="padding-top:0">
+  <div class="wrap">
+    <div class="w2p">
+      <div class="w2p-copy">
+        <span class="badge">The Technology Half</span>
+        <h3>A <span class="grad">Web2Print</span> portal built around your brand</h3>
+        <p>This is where print crosses into the frontier. We stand up a custom online storefront so your whole team can order every printed piece and branded product — on-brand, on-budget, and on-demand — without a single email thread.</p>
+        <ul class="w2p-feat">
+          <li><span class="ic">＋</span><div><b>Order everything in one place</b> — print jobs and promo merch side by side, 24/7.</div></li>
+          <li><span class="ic">＋</span><div><b>Variable data &amp; templates</b> keep every location and rep perfectly on-brand.</div></li>
+          <li><span class="ic">＋</span><div><b>Print-on-demand</b> means no wasted inventory and no storage headaches.</div></li>
+          <li><span class="ic">＋</span><div><b>Digital downloads</b> deliver files instantly alongside physical goods.</div></li>
+        </ul>
+        <a class="btn btn-primary" href="#contact">See a Portal Demo</a>
+      </div>
+      <div class="portal">
+        <div class="portal-ui" role="img" aria-label="Example Web2Print storefront interface">
+          <div class="portal-bar"><i></i><i></i><i></i><span>storefront.brodnax21c.com</span></div>
+          <div class="portal-body">
+            <div class="portal-row"><span>Business Cards — Sales Team</span><span class="st">IN STOCK</span></div>
+            <div class="portal-row"><span>Retractable Banner — Expo</span><span class="st">PROOF READY</span></div>
+            <div class="portal-row"><span>Branded Hoodie — Onboarding</span><span class="st">ON-DEMAND</span></div>
+            <div class="portal-row"><span>Q3 Postcard Mailer — 12,000</span><span class="st">SCHEDULED</span></div>
+            <div class="portal-cta">Reorder Selected →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Recent Work</span>
+      <h2>Samples from the press floor</h2>
+      <p>A cross-section of formats we produce every week for national brands and local teams alike.</p>
+    </div>
+    <div class="gallery">
+      <div class="tile g1"><div class="art"></div><div class="meta"><div class="t">Product Catalog</div><div class="s">Offset · 48pp · Saddle-Stitch</div></div></div>
+      <div class="tile g2"><div class="art"></div><div class="meta"><div class="t">Event Postcard</div><div class="s">Direct Mail · 6×9 · Full Bleed</div></div></div>
+      <div class="tile g3"><div class="art"></div><div class="meta"><div class="t">Trade Show Banner</div><div class="s">Wide Format · 33×80</div></div></div>
+      <div class="tile g4"><div class="art"></div><div class="meta"><div class="t">Corporate Brochure</div><div class="s">Digital · Tri-Fold · Soft-Touch</div></div></div>
+      <div class="tile g5"><div class="art"></div><div class="meta"><div class="t">Branded Apparel</div><div class="s">Promo · Screen Print · Bulk</div></div></div>
+      <div class="tile g6"><div class="art"></div><div class="meta"><div class="t">Variable Mailer</div><div class="s">Web2Print · Personalized Run</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<div class="partners">
+  <div class="wrap" style="padding-top:56px;padding-bottom:56px">
+    <div class="lab">Trusted by marketing teams across the country</div>
+    <div class="plog">
+      <div>NORTHGATE</div>
+      <div>VERTEX CO</div>
+      <div>MERIDIAN</div>
+      <div>BLUEPINE</div>
+      <div>CIVIC HALL</div>
+      <div>LONE STAR</div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<section id="contact">
+  <div class="wrap">
+    <div class="cta-band">
+      <span class="eyebrow" style="justify-content:center;display:inline-flex">Let's Build</span>
+      <h2 style="margin-top:16px">Ready to cross into the <span class="grad">New Print Frontier?</span></h2>
+      <p>Tell us what you're printing. We'll scope it, quote it, and get it moving — from a single banner to a full Web2Print rollout.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#contact">Request a Quote</a>
+        <a class="btn btn-ghost" href="#services">Explore Capabilities</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot">
+        <a class="wordmark" href="#top">BRODNA<span class="x">X</span><span class="sub">21C&nbsp;PRINTERS</span></a>
+        <p class="desc">Family-owned commercial printing in Dallas, Texas since 1959. High-volume production meets modern print technology.</p>
+      </div>
+      <div class="foot">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#services">Products</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#gallery">Resources</a></li>
+        </ul>
+      </div>
+      <div class="foot">
+        <h4>Capabilities</h4>
+        <ul>
+          <li><a href="#services">Offset &amp; Digital</a></li>
+          <li><a href="#services">Wide Format</a></li>
+          <li><a href="#services">Promotional</a></li>
+          <li><a href="#portal">Web2Print Portal</a></li>
+        </ul>
+      </div>
+      <div class="foot">
+        <h4>Get in Touch</h4>
+        <div class="contact">
+          <div><span>ADDRESS</span><br>737 Regal Row, Dallas, TX 75247</div>
+          <div><span>PHONE</span><br>(214) 528-2622</div>
+          <div><span>EMAIL</span><br>hello@brodnax21c.com</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 BRODNAX 21C PRINTERS · DALLAS, TX</span>
+      <span>THE NEW PRINT FRONTIER</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.getElementById('dots');
+  if(!canvas || prefersReduced) return;
+  var ctx = canvas.getContext('2d');
+  var w, h, dots, raf;
+  function size(){
+    var host = canvas.parentElement;
+    w = canvas.width = host.offsetWidth;
+    h = canvas.height = host.offsetHeight;
+    var count = Math.min(70, Math.floor(w*h/16000));
+    dots = [];
+    for(var i=0;i<count;i++){
+      dots.push({
+        x:Math.random()*w, y:Math.random()*h,
+        vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25,
+        r:Math.random()*1.6+.6,
+        c:Math.random()>.5?'0,163,217':'236,0,140'
+      });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(var i=0;i<dots.length;i++){
+      var d=dots[i];
+      d.x+=d.vx; d.y+=d.vy;
+      if(d.x<0||d.x>w) d.vx*=-1;
+      if(d.y<0||d.y>h) d.vy*=-1;
+      // links
+      for(var j=i+1;j<dots.length;j++){
+        var o=dots[j], dx=d.x-o.x, dy=d.y-o.y, dist=dx*dx+dy*dy;
+        if(dist<11000){
+          ctx.strokeStyle='rgba(111,123,160,'+(0.14*(1-dist/11000))+')';
+          ctx.lineWidth=.5;
+          ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(o.x,o.y);ctx.stroke();
+        }
+      }
+      ctx.fillStyle='rgba('+d.c+',.85)';
+      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.283);ctx.fill();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  size(); draw();
+  var to;
+  window.addEventListener('resize',function(){clearTimeout(to);to=setTimeout(function(){cancelAnimationFrame(raf);size();draw();},200)});
+})();
+</script>
+</body>
+</html>
